@@ -23,9 +23,12 @@ export default function About() {
             <CardContent className="p-6 md:p-8">
               <div className="flex flex-col md:flex-row gap-8 items-start">
                 <div className="w-full md:w-1/3">
-                  <div className="aspect-square bg-gradient-to-br from-primary/20 to-accent/20 rounded-md flex items-center justify-center">
-                    <span className="text-6xl font-bold text-primary">T</span>
-                  </div>
+                  <img 
+                    src="/trupti-instructor.png" 
+                    alt="Trupti Raykar - Dance Instructor"
+                    className="w-full rounded-md object-cover"
+                    data-testid="img-instructor"
+                  />
                 </div>
                 
                 <div className="flex-1 space-y-4">
