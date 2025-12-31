@@ -1,0 +1,140 @@
+You are a senior full‑stack engineer building a production‑ready website for “Trupti Dance Academy / Trupti DanceFit” (Melissa, Texas). The website must (1) promote my dance & fitness classes, (2) allow visitors to enquire about classes, (3) allow visitors to enroll and pay online, and (4) provide an admin dashboard for enrollments, reporting, and payment details.
+
+REFERENCE / CONTENT SOURCES (do NOT copy verbatim; paraphrase and make editable):
+- Existing site content: https://truptidance.fit/
+- Instructor bio and BollyX profile info: https://bollyx.com/instructor/trupti-raykar/
+Use those pages to understand tone, background, and offerings; rewrite into clean website copy. Create a simple “content” system so I can edit text easily (JSON or Markdown files in a /content folder OR editable via admin page).
+
+VISUAL / UX GOAL:
+- Modern, clean, mobile-first site inspired by the layout style of https://taureandancestudio.com/classes (sectioned layout, class cards, clear CTA buttons, clean typography).
+- Fast, SEO-friendly pages, accessible (labels, keyboard nav, aria where needed).
+
+TECH STACK (Replit-friendly, full-stack):
+- Frontend: React + Vite, Tailwind CSS, React Router
+- Backend: Node.js + Express
+- Database: PostgreSQL (use Prisma ORM). Support running locally in Replit using DATABASE_URL.
+- Payments: Stripe Checkout (start with one-time payments; keep structure extensible for subscriptions later).
+- Admin auth: secure login (bcrypt password hashing + session cookie or JWT). Admin routes must be protected.
+
+CORE PUBLIC PAGES:
+1) Home
+   - Hero section: “Dance + Wellness / DanceFit” style messaging
+   - CTAs: “View Classes”, “Enquire”, “Enroll”
+   - Highlights/benefits: flexibility, strength, cardio, confidence, fun community
+   - Social links (Facebook/Instagram placeholders supported)
+2) About (Instructor)
+   - Instructor bio: include origin/education/certifications and BollyX story (paraphrased)
+   - Mention BollyX instructor / brand ambassador / choreographer / mentor
+3) Classes (IMPORTANT)
+   Showcase these categories clearly with cards and a filter or sections:
+   - Ages 4–7 (Kids)
+   - Ages 7–12 (Kids)
+   - Ages 12–18 (Teens)
+   - Adults Ladies (Dance)
+   - BollyX Fitness classes
+   Each class should have: name, age group, description, level, schedule (day/time), location, price, capacity (optional), and “Enroll Now” button.
+4) Class Details page (/classes/:slug or :id)
+   - Full details + schedule + location map placeholder + pricing + enroll button
+5) Enquire / Contact page
+   - Form: name, email, phone, message, interested class category (dropdown), preferred contact method
+   - Save enquiries to DB + show success message
+   - Optional: email notification to admin (implement if simple; otherwise stub with TODO)
+6) FAQ + Policies (basic placeholders)
+   - Refund policy placeholder, privacy policy placeholder, terms placeholder
+
+ENROLLMENT + PAYMENTS FLOW (IMPORTANT):
+- Enrollment should be available from class cards and class detail page.
+- Enrollment form fields:
+  - Student name, student age, selected classId
+  - For minors (<18): parent/guardian name + email + phone required
+  - For adults: participant email + phone required
+  - Any notes/allergies (optional)
+- On submit:
+  1) Create an Enrollment record in DB with status = “PENDING_PAYMENT”
+  2) Create a Stripe Checkout Session (line item for the chosen class price)
+  3) Redirect user to Stripe Checkout URL
+- After payment:
+  - Stripe webhook endpoint receives payment event and updates Enrollment status to “PAID”
+  - Store payment details: stripeSessionId, paymentIntentId, amount, currency, status, timestamp
+  - Show a success page and a cancel page
+- Add basic fraud/safety:
+  - Validate inputs server-side (Zod recommended)
+  - Do not trust price sent from client; compute from DB class price
+  - Use environment variables for Stripe secrets
+
+ADMIN PORTAL (IMPORTANT):
+- Admin accessible at /admin
+- Admin login page (email + password)
+- Dashboard with:
+  - Total enrollments (all-time + last 30 days)
+  - Revenue totals (sum of paid enrollments)
+  - Enrollments table (filter by class, status, date range; search by name/email)
+  - Enquiries table (newest first; mark as “contacted” / “resolved”)
+  - Payments table (Stripe session id, amount, status, associated enrollment)
+  - Export CSV for enrollments and payments
+- Admin should also be able to manage Classes (CRUD):
+  - Create/edit/archive classes
+  - Update schedule/location/price
+  - Toggle “active” so old classes can be hidden from public pages
+
+DATABASE MODELS (Prisma) – create these:
+- AdminUser: id, email(unique), passwordHash, createdAt
+- Class: id, title, slug, category, ageMin, ageMax, description, level, scheduleText, locationText, priceCents, currency, active, createdAt, updatedAt
+- Enquiry: id, name, email, phone, message, interestedCategory, status(new/contacted/resolved), createdAt
+- Enrollment: id, classId, studentName, studentAge, guardianName, guardianEmail, guardianPhone, participantEmail, participantPhone, notes, status(PENDING_PAYMENT/PAID/CANCELLED), createdAt
+- Payment: id, enrollmentId, stripeSessionId, paymentIntentId, amountCents, currency, status, createdAt
+
+API ROUTES (must implement):
+Public:
+- GET /api/classes
+- GET /api/classes/:id (or by slug)
+- POST /api/enquiries
+- POST /api/enrollments/create-checkout-session
+Stripe:
+- POST /api/stripe/webhook
+Admin (protected):
+- GET /api/admin/me
+- POST /api/admin/login
+- POST /api/admin/logout
+- GET /api/admin/enrollments
+- GET /api/admin/enquiries
+- PATCH /api/admin/enquiries/:id (update status)
+- CRUD /api/admin/classes
+- GET /api/admin/reports (basic stats: totals + last 30 days + revenue by month)
+
+PROJECT STRUCTURE:
+- /client (React)
+- /server (Express + Prisma)
+- Root package.json with scripts:
+  - npm run dev (runs client+server)
+  - npm run build (build client + prepare server)
+  - npm run start (serve production)
+- In production, Express should serve the built React app (client/dist).
+
+SEED DATA:
+Create a seed script that inserts 5 default class offerings matching:
+- Kids 4–7
+- Kids 7–12
+- Teens 12–18
+- Adults Ladies Dance
+- BollyX Fitness
+Use placeholder prices and schedule text (easy to edit in admin).
+
+ENVIRONMENT VARIABLES (document in README and use process.env):
+- DATABASE_URL
+- STRIPE_SECRET_KEY
+- STRIPE_WEBHOOK_SECRET
+- STRIPE_PUBLIC_KEY
+- ADMIN_EMAIL
+- ADMIN_PASSWORD (only for initial bootstrap; store hashed in DB)
+- SITE_URL (used for Stripe success/cancel URLs)
+
+DELIVERABLES:
+- Working full-stack code
+- Prisma migrations + seed
+- Clear README with:
+  - how to run locally in Replit
+  - how to set Secrets
+  - how to test Stripe in test mode
+  - how to deploy on Replit
+- Keep code clean and beginner-friendly with comments where helpful.
