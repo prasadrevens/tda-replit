@@ -18,7 +18,7 @@ export default function EnrollmentSuccess() {
                 Enrollment Successful!
               </h1>
               <p className="text-muted-foreground">
-                Thank you for enrolling! Your payment has been processed successfully. 
+                Thank you for enrolling! Your registration has been received. 
                 You'll receive a confirmation email shortly with all the class details.
               </p>
             </div>

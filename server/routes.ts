@@ -107,59 +107,15 @@ export async function registerRoutes(
         studentAge: input.studentAge ?? null,
       });
 
-      if (!stripe) {
-        await storage.createPayment({
-          enrollmentId: enrollment.id,
-          amountCents: classData.priceCents,
-          currency: classData.currency,
-          status: "pending",
-          stripeSessionId: null,
-          paymentIntentId: null,
-        });
-        return res.json({ checkoutUrl: `/enrollment-success?demo=true` });
-      }
+      await storage.updateEnrollmentStatus(enrollment.id, "ENROLLED");
 
-      const siteUrl = process.env.SITE_URL || `https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.repl.co`;
-
-      const checkoutSession = await stripe.checkout.sessions.create({
-        payment_method_types: ["card"],
-        line_items: [
-          {
-            price_data: {
-              currency: classData.currency.toLowerCase(),
-              product_data: {
-                name: classData.title,
-                description: `${classData.category} - ${classData.scheduleText}`,
-              },
-              unit_amount: classData.priceCents,
-            },
-            quantity: 1,
-          },
-        ],
-        mode: "payment",
-        success_url: `${siteUrl}/enrollment-success?session_id={CHECKOUT_SESSION_ID}`,
-        cancel_url: `${siteUrl}/enrollment-cancel`,
-        metadata: {
-          enrollmentId: enrollment.id.toString(),
-        },
-      });
-
-      await storage.createPayment({
-        enrollmentId: enrollment.id,
-        stripeSessionId: checkoutSession.id,
-        amountCents: classData.priceCents,
-        currency: classData.currency,
-        status: "pending",
-        paymentIntentId: null,
-      });
-
-      res.json({ checkoutUrl: checkoutSession.url });
+      res.json({ success: true, enrollmentId: enrollment.id });
     } catch (error) {
-      console.error("Checkout session error:", error);
+      console.error("Enrollment error:", error);
       if (error instanceof z.ZodError) {
         return res.status(400).json({ message: error.errors[0].message, field: error.errors[0].path.join(".") });
       }
-      res.status(500).json({ message: "Failed to create checkout session" });
+      res.status(500).json({ message: "Failed to create enrollment" });
     }
   });
 

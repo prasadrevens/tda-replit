@@ -39,10 +39,10 @@ Preferred communication style: Simple, everyday language.
 - Protected admin routes use middleware that checks for `req.session.adminId`
 - Passwords are hashed using bcrypt before storage
 
-### Payment Integration
-- **Provider**: Stripe Checkout for one-time payments
-- **Flow**: Enrollment form submission creates a Stripe Checkout session, redirecting users to Stripe's hosted payment page
-- **Structure**: Designed to be extensible for future subscription support
+### Enrollment Flow
+- **Current Status**: Direct enrollment without payment (payment integration planned for Phase 2)
+- **Flow**: Students fill out enrollment form and are immediately enrolled with "ENROLLED" status
+- **Future**: Stripe payment integration can be added later when ready
 
 ### Project Structure
 ```

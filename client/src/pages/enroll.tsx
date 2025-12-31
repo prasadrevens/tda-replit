@@ -1,7 +1,7 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { useParams, Link } from "wouter";
+import { useParams, Link, useLocation } from "wouter";
 import { z } from "zod";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -11,7 +11,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDes
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { ArrowLeft, CreditCard, ShieldCheck } from "lucide-react";
+import { ArrowLeft, CheckCircle } from "lucide-react";
 import type { ClassResponse } from "@shared/routes";
 
 const enrollmentSchema = z.object({
@@ -38,6 +38,7 @@ type EnrollmentFormData = z.infer<typeof enrollmentSchema>;
 export default function Enroll() {
   const { classId } = useParams<{ classId: string }>();
   const { toast } = useToast();
+  const [, setLocation] = useLocation();
 
   const { data: classData, isLoading } = useQuery<ClassResponse>({
     queryKey: ["/api/classes", classId],
@@ -63,25 +64,19 @@ export default function Enroll() {
 
   const mutation = useMutation({
     mutationFn: async (data: EnrollmentFormData) => {
-      const response = await apiRequest("/api/enrollments/create-checkout-session", {
-        method: "POST",
-        body: JSON.stringify({
-          ...data,
-          classId: Number(classId),
-        }),
-        headers: { "Content-Type": "application/json" },
+      const response = await apiRequest("POST", "/api/enrollments/create-checkout-session", {
+        ...data,
+        classId: Number(classId),
       });
-      return response;
+      return response.json();
     },
-    onSuccess: (data: { checkoutUrl: string }) => {
-      if (data.checkoutUrl) {
-        window.location.href = data.checkoutUrl;
-      }
+    onSuccess: () => {
+      setLocation("/enrollment-success");
     },
     onError: () => {
       toast({
         title: "Error",
-        description: "Failed to create checkout session. Please try again.",
+        description: "Failed to complete enrollment. Please try again.",
         variant: "destructive",
       });
     },
@@ -292,10 +287,10 @@ export default function Enroll() {
                 />
 
                 <div className="flex items-center gap-2 text-sm text-muted-foreground bg-muted/50 p-4 rounded-md">
-                  <ShieldCheck className="h-5 w-5 text-primary flex-shrink-0" />
+                  <CheckCircle className="h-5 w-5 text-primary flex-shrink-0" />
                   <span>
-                    Your payment will be processed securely through Stripe. 
-                    We never store your card details.
+                    By enrolling, you agree to our class policies. We'll send you 
+                    a confirmation email with all the details.
                   </span>
                 </div>
 
@@ -304,14 +299,14 @@ export default function Enroll() {
                   size="lg"
                   className="w-full"
                   disabled={mutation.isPending}
-                  data-testid="button-proceed-payment"
+                  data-testid="button-enroll"
                 >
                   {mutation.isPending ? (
-                    "Processing..."
+                    "Enrolling..."
                   ) : (
                     <>
-                      <CreditCard className="h-4 w-4 mr-2" />
-                      Proceed to Payment - {formatPrice(classData.priceCents)}
+                      <CheckCircle className="h-4 w-4 mr-2" />
+                      Complete Enrollment
                     </>
                   )}
                 </Button>

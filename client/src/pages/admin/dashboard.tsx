@@ -17,7 +17,7 @@ import { Switch } from "@/components/ui/switch";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { Users, DollarSign, MessageSquare, BookOpen, LogOut, Download, Plus, Pencil, Trash2, Search } from "lucide-react";
+import { Users, MessageSquare, BookOpen, LogOut, Download, Plus, Pencil, Trash2, Search } from "lucide-react";
 import { useEffect, useState, useMemo } from "react";
 import type { DashboardStats } from "@shared/routes";
 
@@ -68,11 +68,6 @@ export default function AdminDashboard() {
 
   const { data: enquiries, isLoading: enquiriesLoading } = useQuery({
     queryKey: ["/api/admin/enquiries"],
-    enabled: !!admin,
-  });
-
-  const { data: payments, isLoading: paymentsLoading } = useQuery({
-    queryKey: ["/api/admin/payments"],
     enabled: !!admin,
   });
 
@@ -265,9 +260,6 @@ export default function AdminDashboard() {
     window.open("/api/admin/enrollments/export", "_blank");
   };
 
-  const exportPayments = () => {
-    window.open("/api/admin/payments/export", "_blank");
-  };
 
   return (
     <div className="min-h-screen bg-muted/30">
@@ -282,7 +274,7 @@ export default function AdminDashboard() {
       </header>
 
       <main className="container mx-auto px-4 py-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Total Enrollments</CardTitle>
@@ -298,27 +290,6 @@ export default function AdminDashboard() {
                   </div>
                   <p className="text-xs text-muted-foreground">
                     +{stats?.last30DaysEnrollments || 0} last 30 days
-                  </p>
-                </>
-              )}
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
-              <DollarSign className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              {statsLoading ? (
-                <Skeleton className="h-8 w-24" />
-              ) : (
-                <>
-                  <div className="text-2xl font-bold" data-testid="text-total-revenue">
-                    {formatPrice(stats?.totalRevenue || 0)}
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    +{formatPrice(stats?.last30DaysRevenue || 0)} last 30 days
                   </p>
                 </>
               )}
@@ -372,7 +343,6 @@ export default function AdminDashboard() {
           <TabsList>
             <TabsTrigger value="enrollments" data-testid="tab-enrollments">Enrollments</TabsTrigger>
             <TabsTrigger value="enquiries" data-testid="tab-enquiries">Enquiries</TabsTrigger>
-            <TabsTrigger value="payments" data-testid="tab-payments">Payments</TabsTrigger>
             <TabsTrigger value="classes" data-testid="tab-classes">Classes</TabsTrigger>
           </TabsList>
 
@@ -417,7 +387,7 @@ export default function AdminDashboard() {
                     <SelectContent>
                       <SelectItem value="all">All Status</SelectItem>
                       <SelectItem value="PENDING">Pending</SelectItem>
-                      <SelectItem value="PAID">Paid</SelectItem>
+                      <SelectItem value="ENROLLED">Enrolled</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -561,67 +531,6 @@ export default function AdminDashboard() {
                         <TableRow>
                           <TableCell colSpan={7} className="text-center text-muted-foreground">
                             No enquiries yet
-                          </TableCell>
-                        </TableRow>
-                      )}
-                    </TableBody>
-                  </Table>
-                )}
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          <TabsContent value="payments">
-            <Card>
-              <CardHeader>
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                  <CardTitle>Payments</CardTitle>
-                  <Button variant="outline" size="sm" onClick={exportPayments} data-testid="button-export-payments">
-                    <Download className="h-4 w-4 mr-2" />
-                    Export CSV
-                  </Button>
-                </div>
-              </CardHeader>
-              <CardContent>
-                {paymentsLoading ? (
-                  <Skeleton className="h-48 w-full" />
-                ) : (
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Student</TableHead>
-                        <TableHead>Class</TableHead>
-                        <TableHead>Amount</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead>Stripe Session ID</TableHead>
-                        <TableHead>Date</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {(payments as any[])?.map((payment: any) => (
-                        <TableRow key={payment.id} data-testid={`row-payment-${payment.id}`}>
-                          <TableCell>{payment.enrollment?.studentName || "-"}</TableCell>
-                          <TableCell>{payment.enrollment?.class?.title || "-"}</TableCell>
-                          <TableCell className="font-medium">
-                            {formatPrice(payment.amountCents)}
-                          </TableCell>
-                          <TableCell>
-                            <Badge variant={payment.status === "succeeded" ? "default" : "secondary"}>
-                              {payment.status}
-                            </Badge>
-                          </TableCell>
-                          <TableCell>
-                            <code className="text-xs bg-muted px-1 py-0.5 rounded">
-                              {payment.stripeSessionId ? payment.stripeSessionId.slice(0, 20) + "..." : "-"}
-                            </code>
-                          </TableCell>
-                          <TableCell>{formatDate(payment.createdAt)}</TableCell>
-                        </TableRow>
-                      ))}
-                      {(!payments || (payments as any[]).length === 0) && (
-                        <TableRow>
-                          <TableCell colSpan={6} className="text-center text-muted-foreground">
-                            No payments yet
                           </TableCell>
                         </TableRow>
                       )}
