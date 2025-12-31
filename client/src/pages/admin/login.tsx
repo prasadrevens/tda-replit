@@ -33,11 +33,7 @@ export default function AdminLogin() {
 
   const mutation = useMutation({
     mutationFn: async (data: LoginFormData) => {
-      return apiRequest("/api/admin/login", {
-        method: "POST",
-        body: JSON.stringify(data),
-        headers: { "Content-Type": "application/json" },
-      });
+      return apiRequest("POST", "/api/admin/login", data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/me"] });
