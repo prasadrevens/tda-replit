@@ -8,7 +8,7 @@ import session from "express-session";
 import MemoryStore from "memorystore";
 
 const stripe = process.env.STRIPE_SECRET_KEY
-  ? new Stripe(process.env.STRIPE_SECRET_KEY, { apiVersion: "2025-05-28.basil" })
+  ? new Stripe(process.env.STRIPE_SECRET_KEY, { apiVersion: "2025-12-15.clover" })
   : null;
 
 const SessionStore = MemoryStore(session);
@@ -347,6 +347,63 @@ export async function registerRoutes(
       res.json({ message: "Class deleted successfully" });
     } catch (error) {
       res.status(500).json({ message: "Failed to delete class" });
+    }
+  });
+
+  app.get("/api/admin/enrollments/export", requireAdmin, async (req, res) => {
+    try {
+      const enrollments = await storage.getEnrollments();
+      const csv = [
+        ["ID", "Student Name", "Age", "Class", "Guardian Name", "Guardian Email", "Guardian Phone", "Participant Email", "Participant Phone", "Status", "Notes", "Date"].join(","),
+        ...enrollments.map((e) =>
+          [
+            e.id,
+            `"${e.studentName}"`,
+            e.studentAge || "",
+            `"${e.class?.title || ""}"`,
+            `"${e.guardianName || ""}"`,
+            `"${e.guardianEmail || ""}"`,
+            `"${e.guardianPhone || ""}"`,
+            `"${e.participantEmail || ""}"`,
+            `"${e.participantPhone || ""}"`,
+            e.status,
+            `"${(e.notes || "").replace(/"/g, '""')}"`,
+            e.createdAt ? new Date(e.createdAt).toISOString() : "",
+          ].join(",")
+        ),
+      ].join("\n");
+      res.setHeader("Content-Type", "text/csv");
+      res.setHeader("Content-Disposition", 'attachment; filename="enrollments.csv"');
+      res.send(csv);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to export enrollments" });
+    }
+  });
+
+  app.get("/api/admin/payments/export", requireAdmin, async (req, res) => {
+    try {
+      const payments = await storage.getPayments();
+      const csv = [
+        ["ID", "Student Name", "Class", "Amount", "Currency", "Status", "Stripe Session ID", "Payment Intent ID", "Date"].join(","),
+        ...payments.map((p) =>
+          [
+            p.id,
+            `"${p.enrollment?.studentName || ""}"`,
+            `"${p.enrollment?.class?.title || ""}"`,
+            (p.amountCents / 100).toFixed(2),
+            p.currency,
+            p.status,
+            p.stripeSessionId || "",
+            p.paymentIntentId || "",
+            p.createdAt ? new Date(p.createdAt).toISOString() : "",
+          ].join(",")
+        ),
+      ].join("\n");
+      res.setHeader("Content-Type", "text/csv");
+      res.setHeader("Content-Disposition", 'attachment; filename="payments.csv"');
+      res.send(csv);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to export payments" });
     }
   });
 
