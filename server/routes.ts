@@ -168,15 +168,20 @@ export async function registerRoutes(
       return res.json({ received: true });
     }
 
-    const sig = req.headers["stripe-signature"];
+    const sig = req.headers["stripe-signature"] as string | undefined;
     const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
 
     if (!sig || !webhookSecret) {
       return res.status(400).json({ message: "Missing signature or webhook secret" });
     }
 
+    const rawBody = (req as any).rawBody;
+    if (!rawBody) {
+      return res.status(400).json({ message: "Missing raw body for signature verification" });
+    }
+
     try {
-      const event = stripe.webhooks.constructEvent(req.body, sig, webhookSecret);
+      const event = stripe.webhooks.constructEvent(rawBody, sig, webhookSecret);
 
       if (event.type === "checkout.session.completed") {
         const session = event.data.object as Stripe.Checkout.Session;
