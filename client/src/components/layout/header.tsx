@@ -4,6 +4,7 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Menu, Moon, Sun } from "lucide-react";
 import { useTheme } from "@/lib/theme-provider";
 import { useState } from "react";
+import logoUrl from "@assets/TDA_LogoMar2025_TransBg_1767164559651.png";
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -22,7 +23,7 @@ export function Header() {
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container mx-auto flex h-16 items-center justify-between gap-4 px-4">
         <Link href="/" data-testid="link-home-logo">
-          <span className="text-xl font-bold text-primary">Trupti Dance</span>
+          <img src={logoUrl} alt="Trupti Dance Academy" className="h-12" />
         </Link>
 
         <nav className="hidden md:flex items-center gap-1">

@@ -1,6 +1,7 @@
 import { Link } from "wouter";
 import { SiFacebook, SiInstagram } from "react-icons/si";
 import { Button } from "@/components/ui/button";
+import logoUrl from "@assets/TDA_LogoMar2025_TransBg_1767164559651.png";
 
 export function Footer() {
   return (
@@ -8,7 +9,7 @@ export function Footer() {
       <div className="container mx-auto px-4 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div className="space-y-4">
-            <h3 className="font-bold text-lg">Trupti Dance Academy</h3>
+            <img src={logoUrl} alt="Trupti Dance Academy" className="h-10" />
             <p className="text-sm text-muted-foreground">
               Dance, fitness, and wellness for all ages in Melissa, Texas.
             </p>
