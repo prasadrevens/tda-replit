@@ -40,11 +40,7 @@ export default function Contact() {
 
   const mutation = useMutation({
     mutationFn: async (data: EnquiryFormData) => {
-      return apiRequest("/api/enquiries", {
-        method: "POST",
-        body: JSON.stringify(data),
-        headers: { "Content-Type": "application/json" },
-      });
+      return apiRequest("POST", "/api/enquiries", data);
     },
     onSuccess: () => {
       toast({
